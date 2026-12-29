@@ -822,7 +822,7 @@ V.operacao=()=>{const T=trCfg();const L=T?.listas||[];const by=g=>L.filter(l=>l.
 function trInicio(){const T=trCfg();if(!T)return '';const L=T.listas||[];const n=g=>L.filter(l=>l.g===g).reduce((a,l)=>a+l.cards.length,0);
  return `<h3>Operação (Trello)</h3><div class=li><div><b>${n('obra')} obras · ${n('vistoria')} em vistoria · ${n('copel')} serviços Copel · ${n('ml')} reclamações ML</b><div class="mut sm">Atualizado ${h(brt(T.em))}</div></div><button class="b s" data-act="go" data-h="operacao">Ver</button></div>`}
 
-Object.assign(A,{pmupd:()=>{const u='https://claude.ai/new?q='+encodeURIComponent(PM_PEDIDO);const w=window.open(u,'_blank','noopener');if(!w){navigator.clipboard?.writeText(PM_PEDIDO).then(()=>toast('Abra o Claude e cole o pedido (já copiado).'),()=>toast(PM_PEDIDO))}else toast('Abrindo o Claude para ler o Pluggme…')},sair:()=>{USER&&USER.sair&&USER.sair()},trupd:()=>trAtualizar()});
+Object.assign(A,{azupd:()=>{const w=window.open('https://claude.ai/new?q='+encodeURIComponent(AZ_PEDIDO),'_blank','noopener');if(!w)navigator.clipboard?.writeText(AZ_PEDIDO).then(()=>toast('Abra o Claude e cole o pedido (já copiado).'),()=>toast(AZ_PEDIDO));else toast('Abrindo o Claude para ler o Azume…')},pmupd:()=>{const u='https://claude.ai/new?q='+encodeURIComponent(PM_PEDIDO);const w=window.open(u,'_blank','noopener');if(!w){navigator.clipboard?.writeText(PM_PEDIDO).then(()=>toast('Abra o Claude e cole o pedido (já copiado).'),()=>toast(PM_PEDIDO))}else toast('Abrindo o Claude para ler o Pluggme…')},sair:()=>{USER&&USER.sair&&USER.sair()},trupd:()=>trAtualizar()});
 
 /* ---------- DRIVE (arquivos recentes da pasta ALLTEC AGRO, leitura) ---------- */
 const DR_SRV='Google Drive',DR_PASTA='15EdpF6d9iNOwfghx7bPijGKl7hZRapJe';
@@ -840,7 +840,7 @@ function drSecao(){const D=S.config.drive;const as=D?.arquivos||[];
  return `<h3>Arquivos recentes no Drive</h3><p class="mut sm" style="margin:0 0 8px">Pasta ALLTEC AGRO · ${D?.em?'atualizado '+h(brt(D.em))+(D.por?' por '+h(D.por):''):'ainda não atualizado'}</p>
  ${DR.msg?`<p class=note>${h(DR.msg)}</p>`:''}${MCP?`<div class=act><button class="b" data-act="drupd" ${DR.busy?'disabled':''}>${DR.busy?'Atualizando…':'Atualizar Drive'}</button></div>`:''}
  ${as.length?as.map(a=>`<div class=li><span class=chip>${h((a.x||'arq').slice(0,4).toUpperCase())}</span><div><b>${h(a.t)}</b><div class="mut sm">alterado ${h(brt(a.m))}</div></div>${a.u?`<a class="b s" href="${h(a.u)}" target="_blank" rel="noopener">Abrir</a>`:''}</div>`).join(''):'<p class=mut>Toque em “Atualizar Drive” para listar os últimos arquivos.</p>'}`}
-/* drive: ativar após declarar o conector */
+{const _op=V.operacao;V.operacao=()=>_op()+(ME&&ME.papel!=='instalador'?drSecao():'')}
 Object.assign(A,{drupd:()=>drAtualizar()});
 
 /* ---------- PREVENTIVA (calculadora, guia do vendedor, laudo) ---------- */
@@ -952,7 +952,7 @@ V.inicio=()=>{const t=today(),m=t.slice(0,7),adm=isAdm(),mine=adm?null:ME.id,mes
  /* atenção agora */
  const AL=[[D.tarAtr.length,'tarefas atrasadas','crm','red'],[D.parados.length,'leads sem contato há '+pcCfg().paradoDias+'+ dias','painel','red'],[D.semResp.length,'propostas sem resposta há '+pcCfg().propDias+'+ dias','painel','amber'],
   [osAtr.length,'OS agendadas e não feitas','os','red'],[tn('ml'),'reclamação/mediação no Mercado Livre','operacao','red'],[tpar('vistoria'),'vistorias Copel paradas há 30+ dias','operacao','amber'],
-  [usV.length,'usinas com limpeza vencida (oferecer preventiva)','preventiva','amber'],[opps.length,'laudos com recomendação para vender','os','blue'],[D.semDono.length,'leads sem vendedor','crm','amber']].filter(a=>a[0]>0&&(adm||!['operacao'].includes(a[2])));
+  [usV.length,'usinas com limpeza vencida (oferecer preventiva)','preventiva','amber'],[opps.length,'laudos com recomendação para vender','os','blue'],[D.semDono.length,'leads sem vendedor','crm','amber'],[typeof azAbriu==='function'?azAbriu(3).length:0,'clientes abriram a proposta do Azume (ligar agora)','painel','blue']].filter(a=>a[0]>0&&(adm||!['operacao'].includes(a[2])));
  const card=(tit,go,corpo)=>`<section class=dcard><header><h3>${h(tit)}</h3>${go?`<button class="b s" data-act="go" data-h="${go}">Abrir</button>`:''}</header>${corpo}</section>`;
  const lin=(l,v,x='')=>`<div class=dl><span>${h(l)}</span><b class="${x}">${v}</b></div>`;
  const tk=tarefasAbertas(mine).filter(x=>(x.data||'')<=t).slice(0,10);
@@ -978,6 +978,27 @@ V.inicio=()=>{const t=today(),m=t.slice(0,7),adm=isAdm(),mine=adm?null:ME.id,mes
  </div>
  <div class=two><section><h3>Tarefas de hoje e atrasadas</h3>${tk.map(taskRow).join('')||'<p class=mut>Nada pendente.</p>'}</section>
  <section><h3>Próximos serviços</h3>${prox.map(o=>`<div class=li><span class=dot style="--c:${OST[o.tipo]?.[1]}"></span><div><b>${h(o.cliente)}</b><div class="mut sm">${h(OST[o.tipo]?.[0]||'')} · ${br(o.data)} ${h(o.hora||'')} · ${h(eqName(o.instalador))}</div></div><button class="b s" data-act="os" data-id="${h(o.id)}">Abrir</button></div>`).join('')||'<p class=mut>Nenhum serviço agendado.</p>'}</section></div>`};
+
+/* ---------- AZUME (propostas on-grid geradas no Azume; só leitura, fora dos totais) ---------- */
+const AZ_PEDIDO='Atualize as propostas do Azume no Alltec Solar OS. Use o conector Azume (list_proposals, só leitura) para listar as propostas criadas nos últimos 60 dias e grave no artefato d3961708-1d9c-464b-b112-ff0411eb4a11, documento config/azume (set): em (agora, ISO), periodo, propostas [{numero,cliente,cidade,tipo,kwp,valor (summary.finalPrice),payback,criado AAAA-MM-DD,aberto (lastViewedAt ou null)}]. Não grave margem, lucro, telefone nem documentos. No fim, diga quais clientes abriram a proposta desde a última leitura.';
+const azNorm=s=>norm(s).split(' ').filter(w=>w.length>2&&!['da','de','do','dos','das'].includes(w));
+function azGrupos(){const A=S.config.azume;if(!A?.propostas)return[];const G=new Map();
+ for(const p of A.propostas){const k=azNorm(p.cliente).slice(0,2).join(' ')||String(p.numero);const g=G.get(k)||{cliente:p.cliente,props:[]};g.props.push(p);G.set(k,g)}
+ const pm=((S.config.pluggme||{}).propostas)||[];
+ return [...G.values()].map(g=>{g.props.sort((a,b)=>String(b.criado).localeCompare(String(a.criado))||b.numero-a.numero);const u=g.props[0];const ab=g.props.map(p=>p.aberto).filter(Boolean).sort().pop()||'';
+  const tk=azNorm(g.cliente);const m=pm.find(x=>{const t=azNorm(x.cliente);return t.length&&tk.length&&t[0]===tk[0]&&(!t[1]||!tk[1]||t[1]===tk[1])});
+  return{...g,ult:u,aberto:ab,pm:m}}).sort((a,b)=>(b.aberto||'').localeCompare(a.aberto||'')||String(b.ult.criado).localeCompare(String(a.ult.criado)))}
+const azAbriu=(d=3)=>azGrupos().filter(g=>g.aberto&&(Date.now()-new Date(g.aberto))<d*864e5);
+function azSecao(){const A=S.config.azume;const btn=window.SB?'':`<button class="b" data-act="azupd">↻ Atualizar Azume</button>`;
+ if(!A?.propostas)return `<h2>Propostas no Azume (on-grid)</h2><div class=act>${btn}</div><p class="mut sm">Ainda não lido.</p>`;
+ const G=azGrupos(),ab=azAbriu(3),tot=G.reduce((s,g)=>s+(+g.ult.valor||0),0);
+ const row=g=>`<div class=li><span class=dot style="--c:var(--${g.aberto&&(Date.now()-new Date(g.aberto))<3*864e5?'green, #2a9d5b':'line, #ccc'})"></span><div><b>${h(g.cliente)}</b> <span class="mut sm">#${h(g.ult.numero)}${g.props.length>1?` · ${g.props.length} versões`:''}</span>
+  <div class="mut sm">${num(g.ult.kwp,2)} kWp · ${h(brl(g.ult.valor))} · ${h(g.ult.cidade||'')} · feita ${br(g.ult.criado)}${g.aberto?` · <b>abriu ${h(brt(g.aberto))}</b>`:' · ainda não abriu'}${g.pm?` · também no Pluggme P#${h(g.pm.numero)}${+g.pm.valor?' ('+h(brl(g.pm.valor))+')':''}`:''}</div></div></div>`;
+ return `<h2 style="margin-top:28px">Propostas no Azume (on-grid)</h2>
+ <div class=act>${btn}<span class="mut sm">${h(A.periodo||'')} · lido ${h(brt(A.em))} · ${G.length} clientes, ${A.propostas.length} propostas, ${h(brl(tot))} (última versão de cada cliente)</span></div>
+ <p class="mut sm">Não entram nos totais acima, para não contar duas vezes a mesma proposta que também está no Pluggme. Versões repetidas do mesmo cliente aparecem juntas.</p>
+ ${ab.length?`<div class=note><b>${ab.length} cliente(s) abriram a proposta nos últimos 3 dias. Ligue agora:</b></div>${ab.map(row).join('')}`:''}
+ <details style="margin-top:10px"><summary><b>${ab.length?'Ver as outras':'Ver todas'} (${G.length-ab.length})</b></summary>${G.filter(g=>!ab.includes(g)).map(row).join('')}</details>`}
 
 Object.assign(A,{plmodo:d=>{PL.tick=0;if(d.m!=='auto')PL.tela=d.m;setCfg('placar',{modo:d.m})},plfull:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}},plsync:()=>plSync(),mkupd:()=>mkAtualizar(),plhist:()=>{const c=plCfg();setCfg('placar',{hist:(c.hist||[]).filter(m=>!plHistQuer().includes(m))}).then(()=>plHistLoad(plHistQuer()))}});
 
@@ -1158,6 +1179,7 @@ ${adm?`<h3>Por vendedor</h3><div class="scroll"><table class="stack"><thead><tr>
   ${linha(`Propostas sem resposta há ${C.propDias}+ dias`,D.semResp,p=>lst(p.negocioId,(p.cliente||'Cliente')+' · '+brl(plPropTotal(p)),'Enviada em '+br(p.criadoEm)+(adm?' · '+eqName(plPropDono(p)):'')))}
   ${linha('Leads sem vendedor',D.semDono,n=>lst(n.id,n.nome,'Defina o responsável'))}
   ${adm?`<h3>Regras dos avisos</h3><div class=grid><label class=f>Lead parado depois de (dias)<input type=number min=1 value="${C.paradoDias}" data-chg="pccfg" data-k="paradoDias"></label><label class=f>Proposta sem resposta depois de (dias)<input type=number min=1 value="${C.propDias}" data-chg="pccfg" data-k="propDias"></label></div>`:''}</div></div>`};
+{const _p=V.painel;V.painel=()=>_p()+(ME&&ME.papel!=='instalador'?azSecao():'')}
 function plTelaComercial(){const fora=new Set(plCfg().propostasFora||[]);const pes=pcPorPessoa().filter(x=>!fora.has(x.e.id)||x.d.ativos.length);const D=pcDados(null),E=etapas().filter(e=>!e.ganho&&!e.perdido);
  const porEt=E.map(et=>{const ns=D.ativos.filter(n=>n.etapa===et.id);return{et,n:ns.length,v:ns.reduce((s,n)=>s+(+n.valor||0),0)}});const mx=Math.max(1,...porEt.map(x=>x.n));
  const {ult}=plPropostas();const P=S.config.pluggme;
