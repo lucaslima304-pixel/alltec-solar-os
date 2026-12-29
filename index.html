@@ -21,7 +21,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}label.f>*{color:var
 .chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13px;color:var(--mut);font-weight:600}th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>#lg{position:fixed;inset:0;z-index:9999;background:var(--bg,#f6f7f4);display:grid;place-items:center;padding:20px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:18px 0}.dcard{border:1px solid var(--line,#e3e5e0);border-radius:14px;padding:14px 16px;background:var(--card,#fff)}.dcard header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.dcard h3{margin:0;font-size:17px}.dl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#eee);font-size:14px}.dl:last-child{border-bottom:0}.dl b{text-align:right}.dl b.late{color:var(--red,#e6261f)}.dalert{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:6px}.da{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line,#e3e5e0);border-left:5px solid var(--c);border-radius:12px;background:var(--card,#fff);padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.da b{font-size:24px;color:var(--c)}.da span{font-size:14px}.kpi .pl-meter{margin-top:8px}.dcard .pl-meter,.kpi .pl-meter{--pl-line:#e6e8e3;--pl-go:#2a9d5b;--pl-blue:#2f7ff0;--pl-ink:#1b1d1a;--pl-gold:#f2c230;font-size:14px;margin:2px 0 6px}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>#lg{position:fixed;inset:0;z-index:9999;background:var(--bg,#f6f7f4);display:grid;place-items:center;padding:20px}
 #lg .lg-box{width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
 #lg img{max-width:220px;display:block;margin:0 auto 12px}#lg h1{text-align:center;margin:0 0 4px}#lg .mut{text-align:center}#lg .f{margin-top:12px}</style>
 <script src="config.js"></script>
@@ -821,7 +821,7 @@ V.operacao=()=>{const T=trCfg();const L=T?.listas||[];const by=g=>L.filter(l=>l.
  <p class="mut sm" style="margin-top:20px">Somente leitura: as mudanças continuam sendo feitas no Trello. Listas de senhas, documentos e contratos do quadro não são trazidas para cá. Bolinha vermelha: prazo vencido; amarela: parado há mais de 30 dias.</p>`};
 function trInicio(){const T=trCfg();if(!T)return '';const L=T.listas||[];const n=g=>L.filter(l=>l.g===g).reduce((a,l)=>a+l.cards.length,0);
  return `<h3>Operação (Trello)</h3><div class=li><div><b>${n('obra')} obras · ${n('vistoria')} em vistoria · ${n('copel')} serviços Copel · ${n('ml')} reclamações ML</b><div class="mut sm">Atualizado ${h(brt(T.em))}</div></div><button class="b s" data-act="go" data-h="operacao">Ver</button></div>`}
-{const _ini=V.inicio;V.inicio=()=>_ini()+(ME&&ME.papel!=='instalador'?trInicio():'')}
+
 Object.assign(A,{sair:()=>{USER&&USER.sair&&USER.sair()},trupd:()=>trAtualizar()});
 
 /* ---------- DRIVE (arquivos recentes da pasta ALLTEC AGRO, leitura) ---------- */
@@ -931,6 +931,53 @@ Object.assign(A,{
  ldwa:async d=>{const O=S.os[d.id];const L=ldLer(O);await upd('os',d.id,{laudo:L});const R=ldResumo(L);const recs=(L.recs||[]).map(k=>(LDR.find(x=>x[0]===k)||[])[1]).filter(Boolean);
   const t=pvFill(PV_MSG.laudo,{nome:first(O.cliente),resumo:R.txt,extra:recs.length?'Recomendamos: '+recs.join('; ')+'. Posso te passar o orçamento?':''});window.open(waLink(O.tel,t),'_blank','noopener')}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='pv-placas'||t.id==='pv-cli'||t.id==='pv-tel'){PVS.cliente=val('pv-cli');PVS.tel=val('pv-tel');if(t.id==='pv-placas'){PVS.placas=+t.value||1;sched()}}});
+
+/* ---------- INÍCIO: painel geral ---------- */
+V.inicio=()=>{const t=today(),m=t.slice(0,7),adm=isAdm(),mine=adm?null:ME.id,mes=new Date().toLocaleDateString('pt-BR',{month:'long'});
+ const hr=new Date().getHours(),sau=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
+ /* vendas */
+ const rk=plRanking(),vs=plVendasMes();const meu=rk.find(e=>e.id===ME.id);
+ const totMes=adm?vs.reduce((s,v)=>s+(+v.valor||0),0):(meu?.val||0),hoje=adm?vs.filter(v=>v.data===t).reduce((s,v)=>s+(+v.valor||0),0):(meu?.hoje||0);
+ const metaEq=adm?rk.reduce((s,e)=>s+(+e.meta||0),0):(+meu?.meta||0),pct=metaEq?totMes/metaEq*100:0,rit=plRitmo();
+ /* comercial */
+ const D=pcDados(mine);const abT=pcSum(D.abertas),envT=pcSum(D.envMes);
+ /* operação, pós-venda, OS */
+ const T=trCfg(),TL=T?.listas||[],tn=g=>TL.filter(l=>l.g===g).reduce((a,l)=>a+l.cards.length,0),tpar=g=>TL.filter(l=>l.g===g).reduce((a,l)=>a+l.cards.filter(c=>c.a&&trDias(c.a)>30).length,0);
+ const us=usinas(),usV=us.filter(u=>u.pl<t),usP=us.filter(u=>u.pl>=t&&u.pl<=addD(t,30));
+ const osL=list('os').filter(o=>!mine||ME.papel!=='instalador'||o.instalador===ME.id),osH=osL.filter(o=>o.data===t&&o.status!=='cancelada'),osAtr=osL.filter(o=>o.status==='agendada'&&(o.data||'')<t),osSem=osL.filter(o=>(o.status==='agendada'||o.status==='campo')&&o.data>t&&o.data<=addD(t,7));
+ const opps=list('os').filter(o=>o.laudo&&(o.laudo.recs||[]).length&&!o.oppFeita&&(o.data||'')>=addD(t,-60));
+ /* prospecção */
+ const rotasH=list('rotas').filter(r=>r.data===t&&(!mine||r.vendedor===mine)),fila=pList().filter(p=>!['sem_interesse','crm'].includes(p.status)&&(!mine||p.resp===mine)&&(p.status==='fila'||p.status==='retornar'||p.status==='interessado'||p.status==='contatado'||(p.resp&&(p.status||'novo')==='novo'))),filaHoje=fila.filter(p=>p.proxContato&&p.proxContato<=t);
+ const pc=list('pcontatos').filter(x=>(x.em||x.data||'').slice(0,7)===m&&(!mine||x.por===mine||x.resp===mine)).length+list('visitas').filter(x=>(x.em||x.data||'').slice(0,7)===m&&(!mine||x.por===mine||x.resp===mine)).length;
+ /* atenção agora */
+ const AL=[[D.tarAtr.length,'tarefas atrasadas','crm','red'],[D.parados.length,'leads sem contato há '+pcCfg().paradoDias+'+ dias','painel','red'],[D.semResp.length,'propostas sem resposta há '+pcCfg().propDias+'+ dias','painel','amber'],
+  [osAtr.length,'OS agendadas e não feitas','os','red'],[tn('ml'),'reclamação/mediação no Mercado Livre','operacao','red'],[tpar('vistoria'),'vistorias Copel paradas há 30+ dias','operacao','amber'],
+  [usV.length,'usinas com limpeza vencida (oferecer preventiva)','preventiva','amber'],[opps.length,'laudos com recomendação para vender','os','blue'],[D.semDono.length,'leads sem vendedor','crm','amber']].filter(a=>a[0]>0&&(adm||!['operacao'].includes(a[2])));
+ const card=(tit,go,corpo)=>`<section class=dcard><header><h3>${h(tit)}</h3>${go?`<button class="b s" data-act="go" data-h="${go}">Abrir</button>`:''}</header>${corpo}</section>`;
+ const lin=(l,v,x='')=>`<div class=dl><span>${h(l)}</span><b class="${x}">${v}</b></div>`;
+ const tk=tarefasAbertas(mine).filter(x=>(x.data||'')<=t).slice(0,10);
+ const prox=osL.filter(o=>o.status==='agendada'&&(o.data||'')>=t).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora)).slice(0,5);
+ const P=S.config.pluggme,MK=adm&&typeof mkResumo==='function'?mkResumo():null;
+ return `<div class=top><div><h1>${sau}, ${h(first(ME.nome))}</h1><p class=mut style="margin:6px 0 0">${h(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))} · resumo de tudo que está no sistema</p></div>${ME.papel!=='instalador'?'<button class="b p" data-act="newneg">+ Novo lead</button>':''}</div>
+ <div class=kpis>
+  <div class="kpi hi"><strong>${h(brl(totMes))}</strong><span>${adm?'vendido pela empresa':'vendido por você'} em ${mes}${metaEq?' · '+num(pct,0)+'% da meta':''}</span>${metaEq?plMeter(pct):''}</div>
+  <div class=kpi><strong>${h(brl(hoje))}</strong><span>vendido hoje</span></div>
+  <div class=kpi><strong>${h(brl(abT))}</strong><span>${D.abertas.length} propostas em aberto</span></div>
+  <div class=kpi><strong>${D.ativos.length}</strong><span>leads em atendimento</span></div>
+ </div>
+ ${metaEq?`<p class="mut sm" style="margin:-6px 0 14px">${pct>=rit?'No ritmo: ':'Abaixo do ritmo: '}hoje o mês está em ${num(rit,0)}% e as vendas em ${num(pct,0)}% da meta${pct<rit?` (faltam ${h(brl(metaEq*rit/100-totMes))} para entrar no ritmo)`:''}.</p>`:''}
+ ${AL.length?`<h3>Atenção agora</h3><div class=dalert>${AL.map(([n,l,g,c])=>`<button class=da data-act="go" data-h="${g}" style="--c:var(--${c==='amber'?'amber, #d08a00':c==='blue'?'blue':'red'})"><b>${n}</b><span>${h(l)}</span></button>`).join('')}</div>`:`<p class=note>Nada urgente agora.</p>`}
+ <div class=dgrid>
+ ${card(adm?'Vendas e metas':'Minha meta','placar',adm?`${rk.slice(0,5).map(e=>`<div class=dl><span>${h(plFmt(e.nome))}</span><b>${h(brl(e.val))} · ${num(e.pct,0)}%</b></div>${plMeter(e.pct)}`).join('')||'<p class=mut>Sem metas cadastradas.</p>'}${lin('Pedidos no mês',vs.length)}`:(meu?`${lin('Vendido',h(brl(meu.val)))}${lin('Meta',h(brl(meu.meta)))}${plMeter(meu.pct)}${lin('Vendas no mês',meu.qtd)}`:'<p class=mut>Sem meta cadastrada.</p>'))}
+ ${ME.papel!=='instalador'?card('Comercial','painel',`${lin('Propostas enviadas no mês',`${D.envMes.length} · ${h(brl(envT))}`)}${lin('Em aberto',`${D.abertas.length} · ${h(brl(abT))}`)}${lin('Sem resposta',D.semResp.length,D.semResp.length?'late':'')}${lin('Leads parados',D.parados.length,D.parados.length?'late':'')}${adm&&P?.em?`<p class="mut sm">Pluggme (${h(brt(P.em))}): ${num(P.hoje?.contatosNovos||0,0)} contatos novos, ${num(P.hoje?.aguardandoRetorno||0,0)} aguardando retorno.</p>`:''}`):''}
+ ${ME.papel!=='instalador'?card('Prospecção ativa','prospeccao',`${lin('Rotas de hoje',rotasH.length?rotasH.map(r=>h(r.nome)).join(', '):'nenhuma')}${lin('Na fila para contato',fila.length)}${lin('Retornos vencidos',filaHoje.length,filaHoje.length?'late':'')}${lin('Contatos e visitas no mês',pc,pc?'':'late')}`):''}
+ ${card('Preventiva e pós-venda','preventiva',`${lin('Usinas na base',us.length)}${lin('Limpeza vencida',usV.length,usV.length?'late':'')}${lin('Vence em 30 dias',usP.length)}${lin('Laudos com oportunidade',opps.length)}`)}
+ ${card('Ordens de serviço','os',`${lin('Hoje',osH.length)}${lin('Próximos 7 dias',osSem.length)}${lin('Atrasadas',osAtr.length,osAtr.length?'late':'')}`)}
+ ${adm&&T?card('Operação (Trello)','operacao',`${lin('Obras em andamento',tn('obra'))}${lin('Em vistoria Copel',`${tn('vistoria')}${tpar('vistoria')?' · '+tpar('vistoria')+' paradas':''}`,tpar('vistoria')?'late':'')}${lin('Serviços Copel',tn('copel'))}${lin('Reclamações ML',tn('ml'),tn('ml')?'late':'')}<p class="mut sm">Atualizado ${h(brt(T.em))}</p>`):''}
+ ${MK?card('Marketing do mês','placar',`${lin('Investimento',h(brl(MK.total)))}${lin('Leads da Meta',num(MK.leadsMeta,0))}${lin('Custo por lead',MK.cplMeta?h(brl(MK.cplMeta,2)):'—')}${lin('Vendas diretas no mês',MK.vendas)}`):''}
+ </div>
+ <div class=two><section><h3>Tarefas de hoje e atrasadas</h3>${tk.map(taskRow).join('')||'<p class=mut>Nada pendente.</p>'}</section>
+ <section><h3>Próximos serviços</h3>${prox.map(o=>`<div class=li><span class=dot style="--c:${OST[o.tipo]?.[1]}"></span><div><b>${h(o.cliente)}</b><div class="mut sm">${h(OST[o.tipo]?.[0]||'')} · ${br(o.data)} ${h(o.hora||'')} · ${h(eqName(o.instalador))}</div></div><button class="b s" data-act="os" data-id="${h(o.id)}">Abrir</button></div>`).join('')||'<p class=mut>Nenhum serviço agendado.</p>'}</section></div>`};
 
 Object.assign(A,{plmodo:d=>{PL.tick=0;if(d.m!=='auto')PL.tela=d.m;setCfg('placar',{modo:d.m})},plfull:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}},plsync:()=>plSync(),mkupd:()=>mkAtualizar(),plhist:()=>{const c=plCfg();setCfg('placar',{hist:(c.hist||[]).filter(m=>!plHistQuer().includes(m))}).then(()=>plHistLoad(plHistQuer()))}});
 
